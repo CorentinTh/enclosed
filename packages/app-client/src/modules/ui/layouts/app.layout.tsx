@@ -9,7 +9,7 @@ import { useThemeStore } from '@/modules/theme/theme.store';
 import { Button } from '@/modules/ui/components/button';
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 
-import { A, useNavigate } from '@solidjs/router';
+import { A } from '@solidjs/router';
 import { type Component, type ParentComponent, Show } from 'solid-js';
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '../components/dropdown-menu';
 
@@ -72,14 +72,13 @@ const LanguageSwitcher: Component = () => {
 export const Navbar: Component = () => {
   const themeStore = useThemeStore();
   const { triggerResetNoteForm } = useNoteContext();
-  const navigate = useNavigate();
   const { t } = useI18n();
 
   const config = getConfig();
 
   const newNoteClicked = () => {
     triggerResetNoteForm();
-    navigate('/');
+    window.location.assign('/');
   };
 
   // Only show the "New Note" button if the user is authenticated or if authentication is not required
