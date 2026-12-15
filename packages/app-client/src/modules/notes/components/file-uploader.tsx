@@ -84,6 +84,9 @@ export const FileUploaderButton: ParentComponent<{
     const files = Array.from(target.files);
 
     uploadFiles({ files });
+
+    // Reset the input so selecting the same file again still triggers a change event
+    target.value = '';
   };
 
   const onButtonClick = () => {
