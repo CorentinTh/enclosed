@@ -19,6 +19,7 @@ describe('getConfig', () => {
         SERVER_USE_HTTPS: ' TRUE ',
         SERVER_CORS_ORIGINS: 'https://enclosed.cc,https://example.com',
         PUBLIC_IS_AUTHENTICATION_REQUIRED: 'true',
+        AUTHENTICATION_JWT_SECRET: 'a-unique-test-secret',
         AUTHENTICATION_USERS: 'user@example.com:password-hash',
       },
     });
@@ -41,4 +42,16 @@ describe('getConfig', () => {
   ])('invalid environment configuration is rejected: $path', ({ env, path }) => {
     expect(() => getConfig({ env })).toThrow(path);
   });
+
+  test.each([undefined, '', '   ', 'change-me', ' change-me '])(
+    'authentication rejects an unset or default JWT secret: %s',
+    (jwtSecret) => {
+      expect(() => getConfig({
+        env: {
+          PUBLIC_IS_AUTHENTICATION_REQUIRED: 'true',
+          ...(jwtSecret === undefined ? {} : { AUTHENTICATION_JWT_SECRET: jwtSecret }),
+        },
+      })).toThrow('AUTHENTICATION_JWT_SECRET');
+    },
+  );
 });
