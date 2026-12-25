@@ -7,7 +7,7 @@ import { isJwtValid } from './auth.services';
 export const authenticationMiddleware = createMiddleware(async (context: Context, next) => {
   const {
     public: { isAuthenticationRequired },
-    authentication: { jwtSecret },
+    authentication: { jwtSecret, authUsers },
   } = context.get('config');
 
   if (!isAuthenticationRequired) {
@@ -22,7 +22,7 @@ export const authenticationMiddleware = createMiddleware(async (context: Context
     return next();
   }
 
-  const isTokenValid = await isJwtValid({ token: accessToken, jwtSecret });
+  const isTokenValid = await isJwtValid({ token: accessToken, jwtSecret, authUsers });
 
   context.set('isAuthenticated', isTokenValid);
   return next();

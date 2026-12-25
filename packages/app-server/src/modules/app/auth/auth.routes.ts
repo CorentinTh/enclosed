@@ -40,6 +40,7 @@ function setupLoginRoute({ app }: { app: ServerInstance }) {
       }
 
       const { token } = await createJwtToken({
+        user,
         jwtSecret: config.authentication.jwtSecret,
         durationSec: config.authentication.jwtDurationSeconds,
       });
