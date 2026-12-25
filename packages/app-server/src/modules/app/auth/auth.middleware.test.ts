@@ -1,24 +1,26 @@
+import type { Config } from '../config/config.types';
 import { Hono } from 'hono';
 import { describe, expect, test } from 'vitest';
+import { overrideConfig } from '../config/config.test-utils';
 import { registerErrorMiddleware } from '../middlewares/errors.middleware';
 import { authenticationMiddleware, protectedRouteMiddleware } from './auth.middleware';
+import { createJwtToken } from './auth.services';
+
+const user = { email: 'foo@example.com', passwordHash: 'test-password-hash' };
 
 describe('auth middleware', () => {
   describe('authenticationMiddleware', () => {
     function createApp({ isAuthenticationRequired, jwtSecret }: { isAuthenticationRequired: boolean; jwtSecret: string }) {
       const app = new Hono<{ Variables: {
         isAuthenticated?: boolean;
-        config: {
-          public: { isAuthenticationRequired: boolean };
-          authentication: { jwtSecret: string };
-        };
+        config: Config;
       }; }>({ strict: true });
 
       app.use((context, next) => {
-        context.set('config', {
+        context.set('config', overrideConfig({
           public: { isAuthenticationRequired },
-          authentication: { jwtSecret },
-        });
+          authentication: { jwtSecret, authUsers: [user] },
+        }));
 
         return next();
       });
@@ -68,10 +70,11 @@ describe('auth middleware', () => {
 
       test('when the authentication is required and a valid token is provided, isAuthenticated is set to true', async () => {
         const { app } = createApp({ isAuthenticationRequired: true, jwtSecret: 'secret-key' });
+        const { token } = await createJwtToken({ durationSec: 60, jwtSecret: 'secret-key', user });
 
         const response = await app.request('/api/test', {
           headers: {
-            Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.sSmY3kpYwtAY4wEJLXCWZVKZCYRW5cH4UGkw9RMEBrk', // valid token for key 'secret-key'
+            Authorization: `Bearer ${token}`,
           },
         });
 
@@ -85,17 +88,14 @@ describe('auth middleware', () => {
     function createApp({ isAuthenticationRequired, jwtSecret }: { isAuthenticationRequired: boolean; jwtSecret: string }) {
       const app = new Hono<{ Variables: {
         isAuthenticated?: boolean;
-        config: {
-          public: { isAuthenticationRequired: boolean };
-          authentication: { jwtSecret: string };
-        };
+        config: Config;
       }; }>({ strict: true });
 
       app.use((context, next) => {
-        context.set('config', {
+        context.set('config', overrideConfig({
           public: { isAuthenticationRequired },
-          authentication: { jwtSecret },
-        });
+          authentication: { jwtSecret, authUsers: [user] },
+        }));
 
         return next();
       });
@@ -144,10 +144,11 @@ describe('auth middleware', () => {
 
       test('when the user is authenticated and the route is protected, the request is successful', async () => {
         const { app } = createApp({ isAuthenticationRequired: true, jwtSecret: 'secret-key' });
+        const { token } = await createJwtToken({ durationSec: 60, jwtSecret: 'secret-key', user });
 
         const response = await app.request('/api/protected', {
           headers: {
-            Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.sSmY3kpYwtAY4wEJLXCWZVKZCYRW5cH4UGkw9RMEBrk', // valid token for key 'secret-key'
+            Authorization: `Bearer ${token}`,
           },
         });
 
@@ -175,10 +176,11 @@ describe('auth middleware', () => {
 
       test('when the user is authenticated and the route is not protected, the route is accessible', async () => {
         const { app } = createApp({ isAuthenticationRequired: true, jwtSecret: 'secret-key' });
+        const { token } = await createJwtToken({ durationSec: 60, jwtSecret: 'secret-key', user });
 
         const response = await app.request('/api/unprotected', {
           headers: {
-            Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.sSmY3kpYwtAY4wEJLXCWZVKZCYRW5cH4UGkw9RMEBrk', // valid token for key
+            Authorization: `Bearer ${token}`,
           },
         });
 

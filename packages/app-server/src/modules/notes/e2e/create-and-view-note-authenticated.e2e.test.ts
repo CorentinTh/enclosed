@@ -1,5 +1,6 @@
 import { omit } from 'lodash-es';
 import { describe, expect, test } from 'vitest';
+import { createJwtToken } from '../../app/auth/auth.services';
 import { overrideConfig } from '../../app/config/config.test-utils';
 import { createServer } from '../../app/server';
 import { createMemoryStorage } from '../../storage/factories/memory.storage';
@@ -13,10 +14,12 @@ describe('e2e', () => {
         },
         authentication: {
           jwtSecret: 'secret-key',
+          authUsers: [{ email: 'foo@example.com', passwordHash: 'test-password-hash' }],
         },
       });
 
       test('a note can be created when authenticated and viewed publicly by default', async () => {
+        const { token } = await createJwtToken({ durationSec: 60, jwtSecret: config.authentication.jwtSecret, user: config.authentication.authUsers[0]! });
         const { storage } = createMemoryStorage();
 
         const { app } = createServer({
@@ -39,7 +42,7 @@ describe('e2e', () => {
             body: JSON.stringify(note),
             headers: new Headers({
               'Content-Type': 'application/json',
-              'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.sSmY3kpYwtAY4wEJLXCWZVKZCYRW5cH4UGkw9RMEBrk', // valid token for key 'secret-key'
+              'Authorization': `Bearer ${token}`,
             }),
           },
         );
@@ -65,6 +68,7 @@ describe('e2e', () => {
       });
 
       test('a private note can be created when authenticated and viewed only by authenticated users', async () => {
+        const { token } = await createJwtToken({ durationSec: 60, jwtSecret: config.authentication.jwtSecret, user: config.authentication.authUsers[0]! });
         const { storage } = createMemoryStorage();
 
         const { app } = createServer({
@@ -88,7 +92,7 @@ describe('e2e', () => {
             body: JSON.stringify(note),
             headers: new Headers({
               'Content-Type': 'application/json',
-              'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.sSmY3kpYwtAY4wEJLXCWZVKZCYRW5cH4UGkw9RMEBrk', // valid token for key 'secret-key'
+              'Authorization': `Bearer ${token}`,
             }),
           },
         );
@@ -112,7 +116,7 @@ describe('e2e', () => {
 
         const viewNoteAuthResponse = await app.request(`/api/notes/${noteId}`, {
           headers: {
-            Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.sSmY3kpYwtAY4wEJLXCWZVKZCYRW5cH4UGkw9RMEBrk', // valid token for key
+            Authorization: `Bearer ${token}`,
           },
         });
 

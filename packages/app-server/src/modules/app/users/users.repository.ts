@@ -1,7 +1,7 @@
 import type { Config } from '../config/config.types';
 import { injectArguments } from '@corentinth/chisels';
 
-export { createUserRepository };
+export { createUserRepository, getUserByEmail };
 
 function createUserRepository({ config }: { config: Config }) {
   return injectArguments(

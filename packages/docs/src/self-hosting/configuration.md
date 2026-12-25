@@ -12,6 +12,14 @@ Enclosed is configured primarily through environment variables. Below is a list 
 
 <div v-html="data" />
 
+## Authentication sessions
+
+When authentication is enabled, each session is tied to the configured email address and bcrypt hash in `AUTHENTICATION_USERS`. The signed token contains the email address and expiration time. The bcrypt hash stays on the server.
+
+Users must sign in again after upgrading. Update every instance with the same configuration before relying on the new policy. An instance that removes a user or loads a replacement hash rejects that user's previous sessions on subsequent requests. Other users stay signed in. Requests already in progress can finish.
+
+Restoring the original email and hash from a backup can reactivate an unexpired session. Generate a fresh bcrypt hash when restoring an account to prevent this. Rotate `AUTHENTICATION_JWT_SECRET` to end all sessions.
+
 ## Optional: Native HTTPS Configuration
 
 If you want to use HTTPS without a reverse proxy, you can set the `SERVER_USE_HTTPS` environment variable to `true` and provide the necessary certificate and key files.
