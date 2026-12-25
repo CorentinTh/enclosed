@@ -12,6 +12,8 @@ Enclosed is configured primarily through environment variables. Below is a list 
 
 <div v-html="data" />
 
+When `PUBLIC_IS_AUTHENTICATION_REQUIRED=true`, set `AUTHENTICATION_JWT_SECRET` to a unique, randomly generated secret. The server refuses to start with the default `change-me` value or an empty secret. Keep the secret stable across restarts and server instances; changing it invalidates existing login tokens.
+
 ## Optional: Native HTTPS Configuration
 
 If you want to use HTTPS without a reverse proxy, you can set the `SERVER_USE_HTTPS` environment variable to `true` and provide the necessary certificate and key files.

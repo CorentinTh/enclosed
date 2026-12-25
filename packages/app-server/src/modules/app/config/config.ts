@@ -261,5 +261,9 @@ export function getConfig({ env }: { env?: Record<string, string | undefined> } 
     { envSource: env },
   );
 
+  if (config.public.isAuthenticationRequired && (!config.authentication.jwtSecret.trim() || config.authentication.jwtSecret.trim() === 'change-me')) {
+    throw new Error('AUTHENTICATION_JWT_SECRET must be set to a non-default secret when authentication is required');
+  }
+
   return config;
 }
