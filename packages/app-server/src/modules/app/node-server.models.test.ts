@@ -78,6 +78,14 @@ describe('node server options', () => {
     expect(client.state.remoteWindowSize).to.eql(16 * 1024 * 1024);
   });
 
+  test('the number of simultaneous requests of an HTTP/2 connection is limited', async () => {
+    const { url } = await startServer({ useHttp2: true });
+    const client = connectOverHttp2({ url });
+    await getStatus({ client });
+
+    expect(client.remoteSettings.maxConcurrentStreams).to.eql(100);
+  });
+
   test('when HTTP/2 is enabled with HTTPS, clients without HTTP/2 can still connect', () => {
     const config = overrideConfig({ server: { useHttps: true, useHttp2: true, https: { key: 'key', cert: 'cert' } } });
     const { createServer, serverOptions } = getNodeServerOptions({ config });

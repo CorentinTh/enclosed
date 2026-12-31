@@ -13,7 +13,8 @@ const http2ServerOptions = {
   // In MB. Pending response data counts, so with the default of 10 a large note being downloaded makes the server refuse
   // the other requests of the same connection
   maxSessionMemory: 1024,
-  settings: { initialWindowSize: http2WindowSizeInBytes },
+  // The memory limit no longer stops a client from opening thousands of requests, so limit those
+  settings: { initialWindowSize: http2WindowSizeInBytes, maxConcurrentStreams: 100 },
 };
 
 function getNodeServerOptions({ config }: { config: Config }) {
@@ -35,8 +36,8 @@ function getNodeServerOptions({ config }: { config: Config }) {
   return {};
 }
 
-// The initialWindowSize setting only applies to single requests, the window of the connection has no server option.
-// HTTP/1.1 servers never emit this event
+// The initialWindowSize setting only applies to single requests. The server option for the window of the connection,
+// connectionWindowSize, needs Node.js 26.11. HTTP/1.1 servers never emit this event
 function raiseHttp2ConnectionWindow({ server }: { server: ServerType }) {
   server.on('session', (session: ServerHttp2Session) => session.setLocalWindowSize(http2WindowSizeInBytes));
 }
