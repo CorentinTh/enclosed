@@ -5,7 +5,7 @@ describe('getConfig', () => {
   test('defaults are validated and transformed', () => {
     expect(getConfig()).toMatchObject({
       env: 'development',
-      server: { port: 8787, useHttps: false, corsOrigins: [] },
+      server: { port: 8787, useHttps: false, useHttp2: false, corsOrigins: [] },
       tasks: { deleteExpiredNotes: { isEnabled: true, runOnStartup: true } },
       public: { isAuthenticationRequired: false, defaultNoteTtlSeconds: 3600 },
       authentication: { authUsers: [] },
@@ -17,6 +17,7 @@ describe('getConfig', () => {
       env: {
         PORT: '3000',
         SERVER_USE_HTTPS: ' TRUE ',
+        SERVER_USE_HTTP2: 'true',
         SERVER_CORS_ORIGINS: 'https://enclosed.cc,https://example.com',
         PUBLIC_IS_AUTHENTICATION_REQUIRED: 'true',
         AUTHENTICATION_USERS: 'user@example.com:password-hash',
@@ -27,6 +28,7 @@ describe('getConfig', () => {
       server: {
         port: 3000,
         useHttps: true,
+        useHttp2: true,
         corsOrigins: ['https://enclosed.cc', 'https://example.com'],
       },
       public: { isAuthenticationRequired: true },

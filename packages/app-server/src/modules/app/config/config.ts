@@ -42,6 +42,17 @@ export const configDefinition = {
       default: 'false',
       env: 'SERVER_USE_HTTPS',
     },
+    useHttp2: {
+      doc: 'Whether to serve HTTP/2 (only in node env). Without HTTPS the server only accepts cleartext HTTP/2 (h2c) and no HTTP/1.1, so only enable it behind a proxy that speaks h2c',
+      schema: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .transform(x => x === 'true')
+        .pipe(z.boolean()),
+      default: 'false',
+      env: 'SERVER_USE_HTTP2',
+    },
     https: {
       key: {
         doc: 'The key for HTTPS (only in node env)',

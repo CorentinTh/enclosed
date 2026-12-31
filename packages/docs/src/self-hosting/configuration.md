@@ -30,6 +30,13 @@ And if you want to generate a PFX file, you can use the following command:
 openssl pkcs12 -certpbe AES-256-CBC -export -out test_cert.pfx -inkey private-key.pem -in certificate.pem -passout pass:sample
 ```
 
+## Optional: HTTP/2
+
+Set the `SERVER_USE_HTTP2` environment variable to `true` to serve HTTP/2.
+
+- Without `SERVER_USE_HTTPS`, the server speaks cleartext HTTP/2 (h2c) and no longer accepts HTTP/1.1. Browsers do not support h2c, so only use it behind a proxy or platform that connects to Enclosed over h2c. This is useful on Google Cloud Run, for example, where HTTP/1 requests are limited to 32 MiB and larger notes are rejected before they reach Enclosed. Cloud Run connects over HTTP/1 by default, so also deploy with `--use-http2`.
+- With `SERVER_USE_HTTPS`, clients negotiate HTTP/2 and can still fall back to HTTP/1.1.
+
 ## Applying Configuration Changes
 
 To apply your configuration changes, ensure that you have exported the environment variables in your shell or included them in your environment configuration file. Then, restart your Enclosed instance to apply the changes.

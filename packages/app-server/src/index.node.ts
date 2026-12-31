@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises';
-import { createServer as createHttpsServer } from 'node:https';
 import process, { env } from 'node:process';
 import { safelySync } from '@corentinth/chisels';
 import { serve } from '@hono/node-server';
@@ -7,6 +6,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { memoize } from 'lodash-es';
 import { getConfig } from './modules/app/config/config';
 import { injectPublicConfigInIndex } from './modules/app/config/config.models';
+import { getNodeServerOptions, raiseHttp2ConnectionWindow } from './modules/app/node-server.models';
 import { createServer } from './modules/app/server';
 import { deleteExpiredNotesTask } from './modules/notes/tasks/delete-expired-notes.tasks';
 import { createLogger } from './modules/shared/logger/logger';
@@ -70,15 +70,12 @@ const server = serve(
   {
     fetch: app.fetch,
     port: config.server.port,
-    ...(config.server.useHttps
-      ? {
-          createServer: createHttpsServer,
-          serverOptions: config.server.https,
-        }
-      : {}),
+    ...getNodeServerOptions({ config }),
   },
   ({ port }) => logger.info({ port }, 'Server started'),
 );
+
+raiseHttp2ConnectionWindow({ server });
 
 process.on('SIGINT', async () => {
   await storage.dispose();
