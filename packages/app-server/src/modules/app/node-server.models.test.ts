@@ -33,6 +33,7 @@ async function getStatusOverHttp2({ url }: { url: string }) {
     client.request({ [constants.HTTP2_HEADER_PATH]: '/' })
       .on('response', headers => resolve(Number(headers[constants.HTTP2_HEADER_STATUS])))
       .on('error', reject)
+      .resume()
       .end();
   });
 }
