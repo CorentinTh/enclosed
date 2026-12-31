@@ -6,7 +6,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { memoize } from 'lodash-es';
 import { getConfig } from './modules/app/config/config';
 import { injectPublicConfigInIndex } from './modules/app/config/config.models';
-import { getNodeServerOptions } from './modules/app/node-server.models';
+import { getNodeServerOptions, raiseHttp2ConnectionWindow } from './modules/app/node-server.models';
 import { createServer } from './modules/app/server';
 import { deleteExpiredNotesTask } from './modules/notes/tasks/delete-expired-notes.tasks';
 import { createLogger } from './modules/shared/logger/logger';
@@ -74,6 +74,8 @@ const server = serve(
   },
   ({ port }) => logger.info({ port }, 'Server started'),
 );
+
+raiseHttp2ConnectionWindow({ server });
 
 process.on('SIGINT', async () => {
   await storage.dispose();
