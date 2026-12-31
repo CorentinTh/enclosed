@@ -30,6 +30,9 @@ RUN pnpm --filter @enclosed/crypto run build && \
 # Production image 
 FROM node:26.12.1-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797
 
+# npm is not used at runtime, remove it to keep its dependencies out of the image
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 WORKDIR /app
 
 # Copy the built apps
